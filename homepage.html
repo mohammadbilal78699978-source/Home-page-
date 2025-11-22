@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Curved Slider Homepage</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      background: #f4e7d3;
+      color: #1a1208;
+      min-height: 100vh;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Layout */
+
+    .shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 24px 64px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+
+    .nav-left,
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 14px;
+      color: #7a6a58;
+    }
+
+    .logo {
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 14px;
+    }
+
+    .nav-link:hover {
+      color: #2a2015;
+    }
+
+    .pill-btn {
+      border-radius: 999px;
+      padding: 8px 18px;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      background: transparent;
+      cursor: pointer;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-btn.primary {
+      background: #15110f;
+      color: #fdf6ea;
+      border-color: #15110f;
+    }
+
+    .pill-btn.primary:hover {
+      background: #000;
+    }
+
+    .pill-btn span.arrow {
+      display: inline-block;
+      transform: translateX(0);
+      transition: transform 0.15s ease;
+    }
+
+    .pill-btn:hover span.arrow {
+      transform: translateX(2px);
+    }
+
+    main {
+      text-align: center;
+    }
+
+    .eyebrow {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.25em;
+      color: #a18d73;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: clamp(36px, 4vw, 52px);
+      line-height: 1.05;
+      margin-bottom: 18px;
+      letter-spacing: -0.03em;
+    }
+
+    h1 span {
+      display: block;
+    }
+
+    .hero-copy {
+      color: #6c5a46;
+      max-width: 520px;
+      margin: 0 auto 28px;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 40px;
+    }
+
+    .text-btn {
+      background: transparent;
+      border: none;
+      padding: 0;
+      font-size: 14px;
+      color: #6c5a46;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* Curved slider */
+
+    .slider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 56px;
+    }
+
+    .slider-window {
+      overflow: hidden;
+      max-width: 900px;
+      padding: 18px 8px;
+    }
+
+    .slider-track {
+      display: flex;
+      align-items: flex-end;
+      gap: 18px;
+      transition: transform 0.45s ease;
+    }
+
+    .slide {
+      position: relative;
+      flex: 0 0 140px;
+      border-radius: 26px;
+      background-size: cover;
+      background-position: center;
+      box-shadow: 0 22px 34px rgba(25, 15, 5, 0.35);
+      overflow: hidden;
+      transition:
+        height 0.45s ease,
+        transform 0.45s ease,
+        box-shadow 0.45s ease,
+        opacity 0.45s ease;
+    }
+
+    .slide::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.08) 0%,
+        rgba(0, 0, 0, 0.35) 100%
+      );
+      mix-blend-mode: multiply;
+    }
+
+    .slide-label {
+      position: absolute;
+      inset-inline: 14px;
+      bottom: 14px;
+      z-index: 1;
+      color: #fdf7ec;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .slide-label span {
+      display: block;
+      font-size: 11px;
+      opacity: 0.8;
+      font-weight: 400;
+      margin-top: 3px;
+    }
+
+    .slider-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      background: rgba(0, 0, 0, 0.04);
+      backdrop-filter: blur(6px);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: #4b3a27;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .slider-btn:hover {
+      background: rgba(0, 0, 0, 0.09);
+      transform: translateY(-1px);
+    }
+
+    /* Features */
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 32px;
+      text-align: left;
+    }
+
+    .feature-card {
+      padding: 16px 12px 0;
+    }
+
+    .feature-title {
+      font-weight: 600;
+      margin-bottom: 8px;
+      font-size: 16px;
+    }
+
+    .feature-copy {
+      font-size: 14px;
+      color: #6c5a46;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 900px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .nav-left,
+      .nav-right {
+        display: none;
+      }
+
+      .slider-window {
+        max-width: 100%;
+      }
+
+      .features {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+
+      .feature-card {
+        padding: 0 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div class="nav-left">
+        <a href="#" class="nav-link">Services</a>
+        <a href="#" class="nav-link">Features</a>
+        <a href="#" class="nav-link">Blog</a>
+      </div>
+
+      <div class="logo">Flowblox</div>
+
+      <div class="nav-right">
+        <a href="#" class="nav-link">About</a>
+        <a href="#" class="nav-link">Pricing</a>
+        <a href="#" class="nav-link">Contact</a>
+        <button class="pill-btn primary">
+          Get started
+          <span class="arrow">→</span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow">A workspace for fast-moving teams</p>
+        <h1>
+          <span>Streamline your team,</span>
+          <span>supercharge your workflow.</span>
+        </h1>
+        <p class="hero-copy">
+          One simple platform to plan, collaborate, and deliver your projects.
+          Keep work organised, conversations focused, and everyone aligned.
+        </p>
+
+        <div class="hero-actions">
+          <button class="pill-btn primary">
+            Get started for free
+            <span class="arrow">→</span>
+          </button>
+          <button class="text-btn">Book a demo</button>
+        </div>
+
+        <!-- Curved slider -->
+        <div class="slider">
+          <button class="slider-btn prev" aria-label="Previous person">
+            ‹
+          </button>
+
+          <div class="slider-window">
+            <div class="slider-track">
+              <!-- You can replace image URLs with your own team photos -->
+              <article
+                class="slide"
+                style="background-image:url('https://images.pexels.com/photos/1181519/pexels-photo-1181519.jpeg?auto=compress&cs=tinysrgb&w=600');"
+              >
+                <div class="slide-label">
+                  Alex Chen
+                  <span>Product Designer</span>
+                </div>
+              </article>
+
+              <article
+                class="slide"
+                style="background-image:url('https://images.pexels.com/photos/2379005/pexels-photo-2379005.jpeg?auto=compress&cs=tinysrgb&w=600');"
+              >
+                <div class="slide-label">
+                  Daniel Moore
+                  <span>Engineering Lead</span>
+                </div>
+              </article>
+
+              <article
+                class="slide"
+                style="background-image:url('https://images.pexels.com/photos/1181424/pexels-photo-1181424.jpeg?auto=compress&cs=tinysrgb&w=600');"
+              >
+                <div class="slide-label">
+                  Mia Torres
+                  <span>Marketing</span>
+                </div>
+              </article>
+
+              <article
+                class="slide"
+                style="background-image:url('https://images.pexels.com/photos/614810/pexels-photo-614810.jpeg?auto=compress&cs=tinysrgb&w=600');"
+              >
+                <div class="slide-label">
+                  Chris Young
+                  <span>Product Manager</span>
+                </div>
+              </article>
+
+              <article
+                class="slide"
+                style="background-image:url('https://images.pexels.com/photos/1181686/pexels-photo-1181686.jpeg?auto=compress&cs=tinysrgb&w=600');"
+              >
+                <div class="slide-label">
+                  Jenna Park
+                  <span>Customer Success</span>
+                </div>
+              </article>
+
+              <article
+                class="slide"
+                style="background-image:url('https://images.pexels.com/photos/733872/pexels-photo-733872.jpeg?auto=compress&cs=tinysrgb&w=600');"
+              >
+                <div class="slide-label">
+                  Oliver Gray
+                  <span>Data Analyst</span>
+                </div>
+              </article>
+
+              <article
+                class="slide"
+                style="background-image:url('https://images.pexels.com/photos/1181681/pexels-photo-1181681.jpeg?auto=compress&cs=tinysrgb&w=600');"
+              >
+                <div class="slide-label">
+                  Sofia Rossi
+                  <span>Ops Lead</span>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <button class="slider-btn next" aria-label="Next person">
+            ›
+          </button>
+        </div>
+
+        <!-- Features -->
+        <section class="features">
+          <article class="feature-card">
+            <h3 class="feature-title">Real‑time collaboration</h3>
+            <p class="feature-copy">
+              Keep everyone in sync with shared boards, comments, and live
+              status updates. No more hunting through email threads.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <h3 class="feature-title">Tasks &amp; project tracking</h3>
+            <p class="feature-copy">
+              Assign owners, set due dates, and visualise your roadmap at a
+              glance so priorities stay clear for the whole team.
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <h3 class="feature-title">Performance insights</h3>
+            <p class="feature-copy">
+              Built‑in reports show cycle times, workloads, and blockers so you
+              can make smarter decisions and ship faster.
+            </p>
+          </article>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const track = document.querySelector(".slider-track");
+    const prevBtn = document.querySelector(".slider-btn.prev");
+    const nextBtn = document.querySelector(".slider-btn.next");
+
+    function updateSlides() {
+      const slides = Array.from(track.children);
+      const middleIdx = Math.floor((slides.length - 1) / 2);
+      const baseHeight = 210; // height of smallest (middle)
+      const step = 26; // how much taller each step towards the sides is
+
+      slides.forEach((slide, index) => {
+        const distance = Math.abs(index - middleIdx); // 0 = middle
+        // Larger height for elements further from centre (sides)
+        const height = baseHeight + distance * step;
+        slide.style.height = height + "px";
+
+        // Slight scale up and tilt as we move away from the centre
+        const scale = 0.94 + (distance / middleIdx) * 0.16; // sides ≈ 1.1
+        const direction = index < middleIdx ? -1 : index > middleIdx ? 1 : 0;
+        const angle = direction * (6 - distance * 1.5); // softer near centre
+
+        // Tiny vertical offset to exaggerate the curve visually
+        const offsetY = -distance * 4;
+
+        slide.style.transform =
+          "translateY(" +
+          offsetY +
+          "px) rotate(" +
+          angle +
+          "deg) scale(" +
+          scale +
+          ")";
+        slide.style.opacity = 0.9 + (distance / middleIdx) * 0.1;
+        slide.style.zIndex = 10 + distance;
+      });
+    }
+
+    function slideNext() {
+      const first = track.firstElementChild;
+      track.appendChild(first);
+      updateSlides();
+    }
+
+    function slidePrev() {
+      const last = track.lastElementChild;
+      track.insertBefore(last, track.firstElementChild);
+      updateSlides();
+    }
+
+    prevBtn.addEventListener("click", slidePrev);
+    nextBtn.addEventListener("click", slideNext);
+
+    // Optional autoplay
+    let auto = setInterval(slideNext, 5000);
+
+    [prevBtn, nextBtn, track].forEach((el) => {
+      el.addEventListener("mouseenter", () => clearInterval(auto));
+      el.addEventListener("mouseleave", () => {
+        auto = setInterval(slideNext, 5000);
+      });
+    });
+
+    // Initial layout
+    updateSlides();
+  </script>
+</body>
+</html>
